@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Convite — Oração Sacramental</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Great+Vibes&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* ── Reset ── */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Lora', serif;
+            background: #f0efe8;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: #2c5f2d;
+            color: #fff;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+            z-index: 10;
+        }
+        header h1 { font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 1px; }
+
+        .workspace { display: flex; flex: 1; gap: 0; overflow: hidden; }
+
+        /* ── Painel do formulário ── */
+        .painel-form {
+            width: 300px;
+            background: #fff;
+            border-right: 1px solid #ddd;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .painel-form h2 { font-family: 'Cinzel', serif; font-size: 11px; color: #2c5f2d; text-transform: uppercase; border-bottom: 2px solid #2c5f2d; padding-bottom: 5px; }
+
+        .campo { display: flex; flex-direction: column; gap: 4px; }
+        .campo label { font-family: 'Cinzel', serif; font-size: 9px; color: #555; text-transform: uppercase; }
+        .campo input[type="text"] { border: 1.5px solid #ccc; border-radius: 4px; padding: 6px 10px; font-size: 13px; outline: none; }
+        .campo input[type="text"]:focus { border-color: #2c5f2d; }
+
+        .radio-group { display: flex; flex-direction: column; gap: 5px; }
+        .radio-option { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12px; }
+        .radio-option input[type="radio"] { appearance: none; width: 14px; height: 14px; border: 2px solid #aaa; border-radius: 50%; }
+        .radio-option input[type="radio"]:checked { border-color: #2c5f2d; background: #2c5f2d; box-shadow: inset 0 0 0 2px #fff; }
+
+        .btn { border: none; border-radius: 4px; padding: 10px; font-family: 'Cinzel', serif; font-size: 11px; cursor: pointer; text-align: center; }
+        .btn-primary { background: #2c5f2d; color: #fff; }
+
+        /* ── Área de pré-visualização ── */
+        .painel-preview {
+            flex: 1;
+            overflow-y: auto;
+            background: #e8e6e1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        /* ══════════════════════════════════════
+           ESTILOS DO CONVITE (Ajustes Agressivos)
+           ══════════════════════════════════════ */
+        .convite-container {
+            width: 210mm;
+            height: 297mm;
+            background: #fffef8;
+            position: relative;
+            padding: 25px; /* Reduzido */
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .borda-externa {
+            position: absolute;
+            top: 8px; left: 8px; right: 8px; bottom: 8px;
+            border: 2px double #2c5f2d;
+            pointer-events: none;
+        }
+        .borda-externa::before {
+            content: '';
+            position: absolute;
+            top: 3px; left: 3px; right: 3px; bottom: 3px;
+            border: 1px solid #2c5f2d;
+        }
+
+        .corner { position: absolute; width: 40px; height: 40px; border: 1.5px solid #2c5f2d; }
+        .corner-tl { top: 15px; left: 15px; border-right: none; border-bottom: none; }
+        .corner-tr { top: 15px; right: 15px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: 15px; left: 15px; border-right: none; border-top: none; }
+        .corner-br { bottom: 15px; right: 15px; border-left: none; border-top: none; }
+
+        .ornament { position: absolute; font-size: 18px; color: #2c5f2d; }
+        .ornament-tl { top: 8px; left: 8px; }
+        .ornament-tr { top: 8px; right: 8px; transform: scaleX(-1); }
+        .ornament-bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+        .ornament-br { bottom: 8px; right: 8px; transform: scale(-1); }
+
+        .conteudo {
+            position: relative;
+            z-index: 1;
+            padding: 15px;
+            text-align: center;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around; /* Distribuição uniforme */
+        }
+
+        .logo-igreja { margin: 10px 0; padding: 8px; border-top: 1.5px solid #2c5f2d; border-bottom: 1.5px solid #2c5f2d; display: inline-block; }
+        .logo-igreja h1 { font-family: 'Cinzel', serif; font-size: 16px; color: #2c5f2d; font-weight: 700; letter-spacing: 2px; line-height: 1.2; max-width: 400px; margin: 0 auto; }
+
+        .separador { margin: 10px auto; width: 150px; height: 15px; position: relative; }
+        .separador::before, .separador::after { content: '❧'; position: absolute; top: 50%; transform: translateY(-50%); color: #2c5f2d; font-size: 14px; }
+        .separador::before { left: 0; }
+        .separador::after { right: 0; }
+        .separador .linha { position: absolute; top: 50%; left: 20px; right: 20px; height: 1px; background: linear-gradient(90deg, transparent, #2c5f2d, transparent); }
+
+        .saudacao { font-family: 'Great Vibes', cursive; font-size: 32px; color: #2c5f2d; margin-bottom: 2px; }
+        .titulo-destino { font-family: 'Cinzel', serif; font-size: 14px; color: #4a4a4a; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
+
+        /* NOME REDUZIDO conforme solicitado */
+        .nome-orador {
+            font-family: 'Great Vibes', cursive;
+            font-size: 38px; /* Reduzido de 46px */
+            color: #1a1a1a;
+            margin: 10px 0;
+            padding: 5px 10px;
+            border-bottom: 1.5px solid #c9b037;
+            display: inline-block;
+        }
+
+        .ala-nome { font-family: 'Cinzel', serif; font-size: 13px; color: #2c5f2d; letter-spacing: 2px; margin-bottom: 15px; text-transform: uppercase; }
+
+        .texto-convite { font-size: 14px; line-height: 1.5; color: #333; max-width: 550px; margin: 0 auto 10px; text-align: justify; text-align-last: center; }
+        .texto-convite strong { color: #2c5f2d; font-weight: 600; }
+
+        .caixa-destaque {
+            background: linear-gradient(135deg, #f9f9f5 0%, #f0efe8 100%);
+            border: 1.5px solid #2c5f2d;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 10px auto;
+            max-width: 450px;
+            position: relative;
+        }
+        .caixa-destaque::before { content: ''; position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 40px; height: 12px; background: #fffef8; border-left: 1.5px solid #2c5f2d; border-right: 1.5px solid #2c5f2d; }
+
+        .label { font-family: 'Cinzel', serif; font-size: 10px; color: #666; text-transform: uppercase; margin-bottom: 3px; }
+        .data-evento { font-family: 'Cinzel', serif; font-size: 20px; color: #2c5f2d; font-weight: 600; margin-bottom: 5px; }
+        .tema-discurso { font-family: 'Great Vibes', cursive; font-size: 32px; color: #1a1a1a; margin-top: 2px; }
+
+        .secao-instrucoes { margin-top: 15px; padding-top: 10px; border-top: 1px solid #c9b037; }
+        .titulo-secao { font-family: 'Cinzel', serif; font-size: 12px; color: #2c5f2d; text-transform: uppercase; margin-bottom: 5px; font-weight: 600; }
+        .texto-instrucoes { font-size: 11px; line-height: 1.4; color: #555; max-width: 500px; margin: 0 auto 10px; font-style: italic; }
+
+        .obra-missionaria { background: #2c5f2d; color: #fff; padding: 12px; margin: 10px auto; max-width: 500px; border-radius: 4px; position: relative; }
+        .obra-missionaria::before { content: '"'; position: absolute; top: 2px; left: 8px; font-size: 30px; color: rgba(255,255,255,0.2); font-family: Georgia, serif; }
+        .obra-missionaria p { font-size: 12px; line-height: 1.4; position: relative; z-index: 1; }
+
+        .info-adicional { font-size: 11px; color: #666; font-style: italic; margin-top: 5px; }
+        .hora-chegada { font-weight: 600; color: #2c5f2d; font-size: 14px; margin-top: 5px; }
+
+        .assinatura { margin-top: 15px; padding-top: 10px; }
+        .texto-sinceramente { font-family: 'Great Vibes', cursive; font-size: 22px; color: #4a4a4a; margin-bottom: 8px; }
+        .nomes-bispado { font-family: 'Cinzel', serif; font-size: 13px; color: #1a1a1a; line-height: 1.4; font-weight: 600; }
+        .cargo { font-family: 'Cinzel', serif; font-size: 10px; color: #666; text-transform: uppercase; margin-top: 5px; }
+
+        /* ── Print ── */
+        @media print {
+            body { background: white; }
+            .painel-form, header { display: none; }
+            .painel-preview { padding: 0; background: white; display: block; }
+            .convite-container { box-shadow: none; width: 210mm; height: 297mm; margin: 0; padding: 25px; }
+            .borda-externa, .corner, .ornament { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+
+        @page { size: A4; margin: 0; }
+
+        @media (max-width: 900px) {
+            .workspace { flex-direction: column; }
+            .painel-form { width: 100%; border-right: none; border-bottom: 1px solid #ddd; height: auto; }
+            .convite-container { width: 100%; height: auto; min-height: 297mm; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>Gerador de Convite — Oração Sacramental</h1>
+    </div>
+</header>
+
+<div class="workspace">
+
+    <aside class="painel-form">
+        <h2>Dados do Convite</h2>
+        <div class="campo">
+            <label for="inp-nome">Nome completo</label>
+            <input type="text" id="inp-nome" placeholder="Ex: Alesson Dias Santos">
+        </div>
+        <div class="campo">
+            <label>Gênero</label>
+            <div class="radio-group">
+                <label class="radio-option">
+                    <input type="radio" name="genero" value="irmao" checked>
+                    <span>Irmão &nbsp;(Ao Irmão)</span>
+                </label>
+                <label class="radio-option">
+                    <input type="radio" name="genero" value="irma">
+                    <span>Irmã &nbsp;(À Irmã)</span>
+                </label>
+            </div>
+        </div>
+        <div class="campo">
+            <label>Designação</label>
+            <div class="radio-group">
+                <label class="radio-option">
+                    <input type="radio" name="oracao" value="inicial" checked>
+                    <span>Oração Inicial</span>
+                </label>
+                <label class="radio-option">
+                    <input type="radio" name="oracao" value="final">
+                    <span>Oração Final</span>
+                </label>
+            </div>
+        </div>
+        <div class="acoes">
+            <button class="btn btn-primary" onclick="window.print()">📄 Imprimir / Salvar PDF</button>
+        </div>
+    </aside>
+
+    <main class="painel-preview">
+        <div class="convite-container">
+            <div class="borda-externa"></div>
+            <div class="corner corner-tl"></div>
+            <div class="corner corner-tr"></div>
+            <div class="corner corner-bl"></div>
+            <div class="corner corner-br"></div>
+
+            <div class="ornament ornament-tl">❦</div>
+            <div class="ornament ornament-tr">❦</div>
+            <div class="ornament ornament-bl">❦</div>
+            <div class="ornament ornament-br">❦</div>
+
+            <div class="conteudo">
+                <div class="logo-igreja">
+                    <h1>A IGREJA DE JESUS CRISTO DOS SANTOS DOS ÚLTIMOS DIAS</h1>
+                </div>
+
+                <div class="separador"><div class="linha"></div></div>
+
+                <div>
+                    <div class="saudacao" id="cv-saudacao">Ao</div>
+                    <div class="titulo-destino" id="cv-titulo-destino">Irmão</div>
+                    <div class="nome-orador" id="cv-nome">João Filho de Oliveira</div>
+                    <div class="ala-nome">Ala Vila Matilde</div>
+                </div>
+
+                <div class="texto-convite" id="cv-texto-convite">
+                    O bispado da <strong>Ala Vila Matilde</strong>, pelo presente, convida o irmão para
+                    oferecer a <strong>Oração Inicial</strong> da <strong>Reunião Sacramental</strong>,
+                    que realizar-se-á no dia
+                </div>
+
+                <div class="caixa-destaque">
+                    <div class="label">Data do Evento</div>
+                    <div class="data-evento">19 de Abril de 2026</div>
+                    <div class="separador" style="width:80px;margin:8px auto;"><div class="linha"></div></div>
+                    <div class="label">Designação</div>
+                    <div class="tema-discurso" id="cv-oracao">Oração Inicial</div>
+                </div>
+
+                <div class="texto-convite">
+                    às <strong>09:00 horas</strong>, na <strong>Ala Vila Matilde</strong>,
+                    e será presidida por <strong>Bispo Wesley Brito</strong>.
+                </div>
+
+                <div class="secao-instrucoes">
+                    <div class="titulo-secao">Orientações</div>
+                    <div class="texto-instrucoes">
+                        Ao oferecer a oração, pedimos que ela seja feita com reverência e simplicidade. As orações nas reuniões devem expressar amor e respeito ao Pai Celestial.
+                    </div>
+                </div>
+
+                <div class="obra-missionaria">
+                    <p>
+                        <strong>AO SE PREPARAR PARA ESTA DESIGNAÇÃO,</strong> chegue com antecedência, em espírito de oração, contribuindo para o foco no Salvador.
+                    </p>
+                </div>
+
+                <div>
+                    <div class="info-adicional">
+                        Os convidados poderão ser orientados pelo membro do bispado.
+                    </div>
+                    <div class="hora-chegada">
+                        Solicitamos a sua presença no local até às 08:45
+                    </div>
+                </div>
+
+                <div class="assinatura">
+                    <div class="texto-sinceramente">Sinceramente,</div>
+                    <div class="nomes-bispado">
+                        Wesley Brito • Matheus Clementino • Alesson Santos
+                    </div>
+                    <div class="cargo">Bispado Ala Vila Matilde</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</div>
+
+<script>
+    const inpNome   = document.getElementById('inp-nome');
+    const radiosGen = document.querySelectorAll('input[name="genero"]');
+    const radiosOra = document.querySelectorAll('input[name="oracao"]');
+
+    const cvSaudacao   = document.getElementById('cv-saudacao');
+    const cvTitulo     = document.getElementById('cv-titulo-destino');
+    const cvNome       = document.getElementById('cv-nome');
+    const cvTexto      = document.getElementById('cv-texto-convite');
+    const cvOracao     = document.getElementById('cv-oracao');
+
+    function atualizar() {
+        const nome   = inpNome.value.trim() || 'Nome do Irmão(ã)';
+        const genero = document.querySelector('input[name="genero"]:checked').value;
+        const oracao = document.querySelector('input[name="oracao"]:checked').value;
+
+        const isIrmao = genero === 'irmao';
+        cvSaudacao.textContent  = isIrmao ? 'Ao'    : 'À';
+        cvTitulo.textContent    = isIrmao ? 'Irmão' : 'Irmã';
+        const tratamento        = isIrmao ? 'o irmão' : 'a irmã';
+
+        cvNome.textContent = nome;
+
+        const tipoOracao = oracao === 'inicial' ? 'Oração Inicial' : 'Oração Final';
+        cvOracao.textContent = tipoOracao;
+
+        cvTexto.innerHTML =
+            `O bispado da <strong>Ala Vila Matilde</strong>, pelo presente, convida ${tratamento} para
+            oferecer a <strong>${tipoOracao}</strong> da <strong>Reunião Sacramental</strong>,
+            que realizar-se-á no dia`;
+    }
+
+    inpNome.addEventListener('input', atualizar);
+    radiosGen.forEach(r => r.addEventListener('change', atualizar));
+    radiosOra.forEach(r => r.addEventListener('change', atualizar));
+
+    atualizar();
+</script>
+
+</body>
+</html>
