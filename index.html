@@ -48,8 +48,8 @@
 
         .campo { display: flex; flex-direction: column; gap: 4px; }
         .campo label { font-family: 'Cinzel', serif; font-size: 9px; color: #555; text-transform: uppercase; }
-        .campo input[type="text"] { border: 1.5px solid #ccc; border-radius: 4px; padding: 6px 10px; font-size: 13px; outline: none; }
-        .campo input[type="text"]:focus { border-color: #2c5f2d; }
+        .campo input[type="text"], .campo input[type="date"] { border: 1.5px solid #ccc; border-radius: 4px; padding: 6px 10px; font-size: 13px; outline: none; font-family: 'Lora', serif; }
+        .campo input[type="text"]:focus, .campo input[type="date"]:focus { border-color: #2c5f2d; }
 
         .radio-group { display: flex; flex-direction: column; gap: 5px; }
         .radio-option { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12px; }
@@ -78,7 +78,7 @@
             height: 297mm;
             background: #fffef8;
             position: relative;
-            padding: 25px; /* Reduzido */
+            padding: 25px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.15);
             display: flex;
             flex-direction: column;
@@ -118,7 +118,7 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            justify-content: space-around; /* Distribuição uniforme */
+            justify-content: space-around;
         }
 
         .logo-igreja { margin: 10px 0; padding: 8px; border-top: 1.5px solid #2c5f2d; border-bottom: 1.5px solid #2c5f2d; display: inline-block; }
@@ -133,10 +133,9 @@
         .saudacao { font-family: 'Great Vibes', cursive; font-size: 32px; color: #2c5f2d; margin-bottom: 2px; }
         .titulo-destino { font-family: 'Cinzel', serif; font-size: 14px; color: #4a4a4a; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
 
-        /* NOME REDUZIDO conforme solicitado */
         .nome-orador {
             font-family: 'Great Vibes', cursive;
-            font-size: 38px; /* Reduzido de 46px */
+            font-size: 38px;
             color: #1a1a1a;
             margin: 10px 0;
             padding: 5px 10px;
@@ -212,7 +211,11 @@
         <h2>Dados do Convite</h2>
         <div class="campo">
             <label for="inp-nome">Nome completo</label>
-            <input type="text" id="inp-nome" placeholder="Ex: Alesson Dias Santos">
+            <input type="text" id="inp-nome" placeholder="Ex: Alesson Santos">
+        </div>
+        <div class="campo">
+            <label for="inp-data">Data do Evento</label>
+            <input type="date" id="inp-data">
         </div>
         <div class="campo">
             <label>Gênero</label>
@@ -280,7 +283,7 @@
 
                 <div class="caixa-destaque">
                     <div class="label">Data do Evento</div>
-                    <div class="data-evento">19 de Abril de 2026</div>
+                    <div class="data-evento" id="cv-data">08 de Julho de 2026</div>
                     <div class="separador" style="width:80px;margin:8px auto;"><div class="linha"></div></div>
                     <div class="label">Designação</div>
                     <div class="tema-discurso" id="cv-oracao">Oração Inicial</div>
@@ -328,17 +331,34 @@
 
 <script>
     const inpNome   = document.getElementById('inp-nome');
+    const inpData   = document.getElementById('inp-data');
     const radiosGen = document.querySelectorAll('input[name="genero"]');
     const radiosOra = document.querySelectorAll('input[name="oracao"]');
 
     const cvSaudacao   = document.getElementById('cv-saudacao');
     const cvTitulo     = document.getElementById('cv-titulo-destino');
     const cvNome       = document.getElementById('cv-nome');
+    const cvData       = document.getElementById('cv-data');
     const cvTexto      = document.getElementById('cv-texto-convite');
     const cvOracao     = document.getElementById('cv-oracao');
 
+    // Configurar data padrão (19 de Abril de 2026)
+    inpData.value = "2026-04-19";
+
+    function formatarData(dataStr) {
+        if (!dataStr) return "";
+        const partes = dataStr.split("-");
+        const data = new Date(partes[0], partes[1] - 1, partes[2]);
+        const meses = [
+            "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+            "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+        ];
+        return `${data.getDate()} de ${meses[data.getMonth()]} de ${data.getFullYear()}`;
+    }
+
     function atualizar() {
         const nome   = inpNome.value.trim() || 'Nome do Irmão(ã)';
+        const data   = formatarData(inpData.value);
         const genero = document.querySelector('input[name="genero"]:checked').value;
         const oracao = document.querySelector('input[name="oracao"]:checked').value;
 
@@ -348,6 +368,7 @@
         const tratamento        = isIrmao ? 'o irmão' : 'a irmã';
 
         cvNome.textContent = nome;
+        cvData.textContent = data;
 
         const tipoOracao = oracao === 'inicial' ? 'Oração Inicial' : 'Oração Final';
         cvOracao.textContent = tipoOracao;
@@ -359,6 +380,7 @@
     }
 
     inpNome.addEventListener('input', atualizar);
+    inpData.addEventListener('change', atualizar);
     radiosGen.forEach(r => r.addEventListener('change', atualizar));
     radiosOra.forEach(r => r.addEventListener('change', atualizar));
 
